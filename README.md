@@ -10,7 +10,8 @@
 [![ABI](https://img.shields.io/badge/ABI-arm64--v8a-2196F3?logo=android&logoColor=white)]()
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4.10-7F52FF?logo=kotlin&logoColor=white)]()
 [![Dart Engine](https://img.shields.io/badge/Dart%20Engine-3.12.1-0175C2?logo=dart&logoColor=white)]()
-[![Release](https://img.shields.io/badge/Release-v0.1.0-F97316)]()
+[![Release](https://img.shields.io/github/v/release/daozhang66/FlutterBlutter?color=F97316)](https://github.com/daozhang66/FlutterBlutter/releases/latest)
+[![Download](https://img.shields.io/badge/Download-APK-3DDC84?logo=android&logoColor=white)](https://github.com/daozhang66/FlutterBlutter/releases/latest)
 [![Stars](https://img.shields.io/github/stars/daozhang66/FlutterBlutter?style=social)](https://github.com/daozhang66/FlutterBlutter/stargazers)
 
 </div>
