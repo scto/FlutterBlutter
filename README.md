@@ -1,51 +1,82 @@
+<div align="center">
+
+<img src="docs/assets/tb.png" width="120" alt="Blutter for Android"/>
+
 # Blutter for Android
 
-在 Android 手机上本地分析 Flutter APK。App 会识别目标 Dart 版本，优先使用已内置或已缓存的 blutter 引擎；缺少引擎时使用 APK 内置的 Mini Termux、Clang 和构建工具自动下载源码、编译、缓存并继续分析。
+**在 Android 手机上本地分析 Flutter APK —— 无需电脑，无需 Root**
 
-## 当前能力
+[![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-3DDC84?logo=android&logoColor=white)]()
+[![ABI](https://img.shields.io/badge/ABI-arm64--v8a-2196F3?logo=android&logoColor=white)]()
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.10-7F52FF?logo=kotlin&logoColor=white)]()
+[![Dart Engine](https://img.shields.io/badge/Dart%20Engine-3.12.1-0175C2?logo=dart&logoColor=white)]()
+[![Release](https://img.shields.io/badge/Release-v0.1.0-F97316)]()
+[![Stars](https://img.shields.io/github/stars/daozhang66/FlutterBlutter?style=social)](https://github.com/daozhang66/FlutterBlutter/stargazers)
 
-- arm64-v8a，Android 8.0 及以上。
-- 自定义 APK 文件选择器和已安装应用搜索。
-- 检测 Dart 版本、snapshot hash 与 compressed-pointers。
-- 内置 Dart 3.12.1 引擎。
-- 缺失版本自动构建，兼容版本组缓存并复用。
-- 前台服务、WakeLock、实时日志、取消、中断后重试。
-- 任务输入和检测结果落盘，不依赖 Activity 内存状态。
-- 输出 `asm/`、`objs.txt`、`pp.txt`、Frida 脚本和结果 ZIP。
+</div>
 
-这是侧载版本。`compileSdk` 为 36，`minSdk` 为 26，`targetSdk` 固定为 28，以保留 Termux 模式执行手机本地生成 ELF 的能力，不适用于 Google Play 发布。
+---
 
-## 工具链
+## 📖 简介
 
-`tools/toolchain-lock.json` 锁定 Termux bootstrap、50 个原生包及 SHA-256。生成器只在开发电脑下载依赖，手机端不会运行 `apt` 或 `pip`：
+[Blutter](https://github.com/worawit/blutter) 是知名的 Flutter 逆向分析工具，本项目把它完整搬进了 Android 手机：
 
-```powershell
-python tools\build_toolchain.py `
-  --output engine\native\src\main\assets\toolchain\mini-termux-rootfs.zip
+选择一个 Flutter 应用，App 会自动识别其 Dart 版本，调用内置引擎完成反编译，导出汇编代码、对象表与 Frida 脚本。若缺少对应版本，则启动内置的 Mini Termux（Proot + Clang）在设备端自动下载源码、编译并缓存引擎——**整个过程都在手机上完成**。
+
+## ✨ 特性
+
+- 📱 **端上闭环**：选 APK → 识别 Dart 版本 → 反编译 → 导出结果，无需电脑
+- 🔍 **自动识别**：Dart 版本、snapshot hash、compressed-pointers 一键检测
+- ⚙️ **智能引擎管理**：内置 Dart 3.12.1 引擎；缺失版本自动在设备端编译，兼容版本组缓存复用
+- 📂 **方便选取**：自定义 APK 文件选择器 + 已安装应用搜索
+- 🧵 **稳定后台**：前台服务 + WakeLock + 实时日志，支持取消与中断后重试
+- 💾 **状态可恢复**：任务输入与检测结果落盘，不依赖 Activity 内存状态
+- 📤 **结果齐全**：`asm/`、`objs.txt`、`pp.txt`、Frida 脚本与打包 ZIP
+
+## 🚀 使用流程
+
+1. 选择 APK 文件或搜索已安装的应用
+2. App 提取 Flutter / Dart 元数据
+3. 命中内置或缓存引擎直接分析；缺失则自动在设备端编译（首次需 ≥ 3 GiB 可用空间）
+4. 在 Proot 环境中完成分析，导出结果 ZIP
+
+## 📲 环境要求
+
+- Android 8.0+ · arm64-v8a
+- 侧载安装 APK（targetSdk 固定为 28 以保留 Termux 模式执行能力，不适用于 Google Play 发布）
+- 首次构建缺失引擎需至少 3 GiB 可用空间，之后相同兼容版本直接复用缓存
+
+## 🛠️ 从源码构建
+
+```bash
+# 1. 克隆（rootfs.zip 走 Git LFS，需先安装 git-lfs）
+git clone https://github.com/daozhang66/FlutterBlutter.git
+
+# 2. 单元测试
+./gradlew :engine:api:test :core:model:test :core:files:testDebugUnitTest
+
+# 3. 打包 Debug APK
+./gradlew :app:assembleDebug
 ```
 
-生成的 rootfs 压缩后约 229 MiB，解压后约 733 MiB，包含 Proot、Clang/LLVM、CMake、Ninja、Python、Git、ICU、Capstone、pyelftools 和 requests。Gradle `preBuild` 会校验该资产存在。
+APK 输出路径：`app/build/outputs/apk/debug/app-debug.apk`
 
-## 构建与测试
+完整的工具链构建说明（Mini Termux rootfs、50 个锁定包等）见 **[docs/BUILD.md](docs/BUILD.md)**。
 
-```powershell
-.\gradlew.bat :engine:api:test :core:model:test :core:files:testDebugUnitTest
-.\gradlew.bat :app:assembleDebug
-```
+## ⚠️ 免责声明
 
-APK 输出：`app/build/outputs/apk/debug/app-debug.apk`。
+本项目仅供**学习研究与授权安全测试**使用，请勿用于分析你没有合法权益的目标，由此产生的后果由使用者自行承担。
 
-## 运行流程
+## 🙏 致谢
 
-1. 选择 APK 或已安装应用。
-2. App 提取 Flutter/Dart 元数据。
-3. `EngineManager` 查找精确版本或上游兼容版本组。
-4. 缺失时解压 Mini Termux，更新 `dedshit/blutter-termux`，下载对应 Dart SDK 源码并编译。
-5. 编译出的引擎和元数据原子写入应用缓存。
-6. 引擎在 Proot 环境中分析 APK，结果打包为 ZIP。
+- [worawit/blutter](https://github.com/worawit/blutter) — Flutter / Dart 逆向分析核心
+- [dedshit/blutter-termux](https://github.com/dedshit/blutter-termux) — Termux 环境下的构建思路
+- [Termux Packages](https://github.com/termux/termux-packages) — Mini Termux rootfs 基础
 
-首次构建要求至少 3 GiB 可用空间。后续相同兼容版本直接使用缓存。
+---
 
-## 验证边界
+<div align="center">
 
-当前开发电脑没有连接 ADB 设备。主机单元测试、Kotlin 编译、APK 打包和 APK 内容校验可在本机完成；Proot、Clang 和动态 ELF 的最终执行必须在 arm64 真机安装 APK 后验证。
+如果这个项目对你有帮助，欢迎点一个 ⭐
+
+</div>
