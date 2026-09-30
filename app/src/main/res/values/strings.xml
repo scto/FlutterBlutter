@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Blutter</string>
+    <string name="home_title">Blutter</string>
+    <string name="home_entry_pick_apk">选择 APK</string>
+    <string name="home_entry_installed">已安装应用</string>
+    <string name="home_entry_tasks">任务记录</string>
+    <string name="home_entry_about">关于</string>
+
+    <string name="action_cancel">取消</string>
+    <string name="action_export">导出 ZIP</string>
+    <string name="action_retry">重试</string>
+    <string name="action_delete">删除</string>
+
+    <string name="analysis_channel_name">分析任务</string>
+    <string name="analysis_channel_desc">显示当前 Flutter APK 分析的进度</string>
+    <string name="notification_cancel">取消任务</string>
+</resources>

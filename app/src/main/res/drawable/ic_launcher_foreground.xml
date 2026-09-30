@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Stylized "blutter" flutter-dart glyph: a rounded blue drop with a cut. -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,28 C40,44 36,58 44,72 C50,82 62,82 68,72 C76,58 68,44 54,28 Z" />
+    <path
+        android:fillColor="#027DFD"
+        android:pathData="M54,40 C48,50 46,60 51,68 C56,74 62,72 64,66 C66,58 62,48 54,40 Z" />
+</vector>
